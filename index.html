@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabla Nutricional — Menú Mensual</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Mono:wght@300;400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0F1310;--ink2:#2C3530;--ink3:#5A6B62;--ink4:#8FA396;--ink5:#BDC9C2;
+  --bg:#F4F6F2;--surface:#FFFFFF;--surface2:#F0F3EF;--surface3:#E8EDE6;
+  --accent:#1E6B42;--accent2:#2D9460;--accent-l:#E4F2EB;
+  --red:#8B2020;--red-l:#FAEAEA;
+  --amber:#7A4A00;--amber-l:#FDF3E3;
+  --blue:#0D3D6E;--blue-l:#E5EEF8;
+  --teal:#0B4D43;--teal-l:#E2F0EE;
+  --border:#DDE4DA;--border2:#C8D4C3;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Outfit',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+  --radius:10px;--radius-sm:6px;--radius-lg:16px;
+}
+
+html{font-size:14px}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5}
+
+/* ── PAGE LAYOUT ── */
+.page{max-width:1200px;margin:0 auto;padding:40px 24px 60px}
+
+/* ── MASTHEAD ── */
+.masthead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-bottom:32px;padding-bottom:24px;border-bottom:1.5px solid var(--border2)}
+.masthead-left{}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+.masthead h1{font-family:var(--serif);font-size:2.4rem;font-weight:600;color:var(--ink);line-height:1.1;margin-bottom:6px}
+.masthead-sub{font-size:13px;color:var(--ink3);font-weight:300;max-width:520px;line-height:1.6}
+.masthead-stats{display:flex;gap:20px;flex-shrink:0}
+.mstat{text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px}
+.mstat-num{font-family:var(--serif);font-size:1.8rem;color:var(--accent);line-height:1;margin-bottom:2px}
+.mstat-lbl{font-size:10px;color:var(--ink4);letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono)}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.filter-group{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:30px;padding:3px}
+.filt{padding:5px 14px;border-radius:24px;border:none;background:transparent;font-size:12px;font-weight:500;cursor:pointer;color:var(--ink3);font-family:var(--sans);transition:all .18s;white-space:nowrap}
+.filt:hover{color:var(--ink);background:var(--surface2)}
+.filt.active{background:var(--accent);color:#fff}
+.filt.active.v{background:#1E6B42}
+.filt.active.p{background:#8B2020}
+.filt.active.c{background:#7A4A00}
+.filt.active.g{background:#0D3D6E}
+.search-box{flex:1;min-width:200px;max-width:320px;position:relative}
+.search-box input{width:100%;padding:8px 14px 8px 36px;border-radius:30px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-family:var(--sans);color:var(--ink);outline:none;transition:border-color .15s}
+.search-box input:focus{border-color:var(--accent2)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink4)}
+.sort-pill{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink4);font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px}
+#count-display{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap}
+
+/* ── LEGEND ── */
+.legend-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:18px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:11px;color:var(--ink3)}
+.legend-bar strong{font-weight:500;color:var(--ink2);margin-right:4px}
+.lpill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:10px;font-weight:600;font-size:10px}
+.lpill.rg{background:#E4F2EB;color:#1E6B42}
+.lpill.ra{background:#FDF3E3;color:#7A4A00}
+.lpill.rr{background:#FAEAEA;color:#8B2020}
+.legend-sep{color:var(--border2);font-size:16px;margin:0 2px}
+
+/* ── TABLE WRAPPER ── */
+.tbl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.tbl-scroll{overflow-x:auto}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:960px}
+
+/* column widths */
+col.c-name{width:148px}col.c-cat{width:100px}col.c-kcal{width:90px}
+col.c-prot{width:82px}col.c-carb{width:82px}col.c-fat{width:72px}
+col.c-reduc{width:80px}col.c-conv{width:190px}col.c-method{width:116px}
+
+/* header */
+thead tr.group-row th{background:var(--ink);color:rgba(255,255,255,.5);font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;font-weight:400;border-bottom:none}
+thead tr.head-row th{background:var(--ink2);padding:10px 12px;text-align:left;font-size:11px;font-weight:500;color:rgba(255,255,255,.7);cursor:pointer;white-space:nowrap;user-select:none;border-right:1px solid rgba(255,255,255,.06);transition:color .15s;font-family:var(--sans)}
+thead tr.head-row th:hover{color:#fff}
+thead tr.head-row th.sorted{color:#fff}
+thead tr.head-row th:last-child{border-right:none}
+.th-inner{display:flex;align-items:center;gap:5px}
+.sort-arrow{font-size:9px;opacity:.4;transition:opacity .15s}
+th.sorted .sort-arrow{opacity:1;color:var(--accent2)}
+
+/* body */
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:hover .conv-block{background:var(--surface3)}
+td{padding:10px 12px;vertical-align:middle;border-right:1px solid var(--border);color:var(--ink2)}
+td:last-child{border-right:none}
+
+/* zebra subtle */
+tbody tr:nth-child(even) td{background-color:rgba(0,0,0,.012)}
+tbody tr:nth-child(even):hover td{background-color:transparent}
+
+/* name cell */
+.name-cell{font-weight:500;color:var(--ink);font-size:13px}
+
+/* category pill */
+.cat-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.cat-pill .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.cv{background:var(--accent-l);color:#1B5E20}.cv .dot{background:#1E6B42}
+.cp{background:var(--red-l);color:#8B2020}.cp .dot{background:#8B2020}
+.cc{background:var(--amber-l);color:#7A4A00}.cc .dot{background:#7A4A00}
+.cg{background:var(--blue-l);color:#0D3D6E}.cg .dot{background:#0D3D6E}
+
+/* macro bars */
+.macro-cell{display:flex;flex-direction:column;gap:2px}
+.macro-row{display:flex;align-items:center;gap:6px}
+.mbar-track{flex:1;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;min-width:30px;max-width:52px}
+.mbar-fill{height:100%;border-radius:2px;transition:width .3s}
+.mval{font-family:var(--mono);font-size:11px;color:var(--ink3);min-width:34px;text-align:right}
+
+/* reduction */
+.reduc-cell{text-align:center}
+.rpill{display:inline-block;padding:3px 10px;border-radius:20px;font-family:var(--mono);font-size:11px;font-weight:600}
+.rg{background:var(--accent-l);color:#1E6B42}
+.ra{background:var(--amber-l);color:#7A4A00}
+.rr{background:var(--red-l);color:#8B2020}
+
+/* conversion block */
+.conv-block{background:var(--surface2);border-radius:var(--radius-sm);padding:7px 10px;transition:background .12s}
+.conv-line{display:flex;align-items:center;gap:5px;padding:2px 0;font-size:11px}
+.conv-line:not(:last-child){border-bottom:1px dashed var(--border);padding-bottom:4px;margin-bottom:2px}
+.conv-from{font-family:var(--mono);color:var(--ink3);min-width:60px}
+.conv-arr{color:var(--border2);font-size:13px;flex-shrink:0}
+.conv-to{font-family:var(--mono);font-weight:500;color:var(--ink);min-width:74px}
+.conv-label{font-size:9px;color:var(--ink4);letter-spacing:.04em;text-transform:uppercase;flex:1;text-align:right}
+.conv-none{font-size:11px;color:var(--ink4);font-style:italic;padding:2px 0}
+
+/* method */
+.method-cell{font-size:11px;color:var(--ink3);line-height:1.5}
+
+/* empty */
+.empty-row td{text-align:center;padding:40px;color:var(--ink4);font-style:italic}
+
+/* footer */
+.tbl-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface2);border-top:1px solid var(--border);font-size:11px;color:var(--ink4);font-family:var(--mono)}
+.footer-note{font-family:var(--sans);font-size:11px;color:var(--ink4)}
+
+@media(max-width:700px){
+  .masthead{grid-template-columns:1fr}
+  .masthead-stats{display:none}
+  .page{padding:20px 14px 40px}
+  .masthead h1{font-size:1.6rem}
+  table{min-width:800px}
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+tbody tr{animation:fadeIn .2s ease both}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div class="masthead-left">
+      <div class="eyebrow">Menú mensual · Plan nutricional personalizado</div>
+      <h1>Tabla de alimentos</h1>
+      <p class="masthead-sub">Valores nutricionales por 100 g en crudo, porcentaje de reducción al cocinar y tabla de conversión crudo → cocinado para cada alimento del plan mensual.</p>
+    </div>
+    <div class="masthead-stats">
+      <div class="mstat"><div class="mstat-num" id="stat-total">49</div><div class="mstat-lbl">Alimentos</div></div>
+      <div class="mstat"><div class="mstat-num">4</div><div class="mstat-lbl">Categorías</div></div>
+      <div class="mstat"><div class="mstat-num">28</div><div class="mstat-lbl">Días de plan</div></div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="filter-group">
+      <button class="filt active" onclick="setFilter('all',this)">Todos</button>
+      <button class="filt v" onclick="setFilter('verdura',this)">Verdura</button>
+      <button class="filt p" onclick="setFilter('proteina',this)">Proteína</button>
+      <button class="filt c" onclick="setFilter('carbohidrato',this)">Carbohidrato</button>
+      <button class="filt g" onclick="setFilter('grasa',this)">Grasa</button>
+    </div>
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+      <input type="text" placeholder="Buscar alimento..." oninput="setSearch(this.value)">
+    </div>
+    <span id="count-display">— alimentos</span>
+    <div class="sort-pill">Ordenar por columna</div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend-bar">
+    <strong>Reducción al cocinar:</strong>
+    <span class="lpill rg">≤ 20%</span> peso casi igual &nbsp;
+    <span class="legend-sep">·</span>
+    <span class="lpill ra">21–50%</span> pérdida media &nbsp;
+    <span class="legend-sep">·</span>
+    <span class="lpill rr">51 %+</span> pérdida alta — poner mucho más en crudo &nbsp;
+    <span class="legend-sep">·</span>
+    Valores por <strong>100 g en crudo</strong>
+  </div>
+
+  <!-- TABLE -->
+  <div class="tbl-card">
+    <div class="tbl-scroll">
+      <table>
+        <colgroup>
+          <col class="c-name"><col class="c-cat"><col class="c-kcal">
+          <col class="c-prot"><col class="c-carb"><col class="c-fat">
+          <col class="c-reduc"><col class="c-conv"><col class="c-method">
+        </colgroup>
+        <thead>
+          <tr class="group-row">
+            <th colspan="2"></th>
+            <th colspan="4">Macronutrientes por 100 g en crudo</th>
+            <th colspan="3">Conversión al cocinar</th>
+          </tr>
+          <tr class="head-row">
+            <th onclick="sortBy('name')"><div class="th-inner">Alimento<span class="sort-arrow" id="sa-name">⇅</span></div></th>
+            <th onclick="sortBy('cat')"><div class="th-inner">Categoría<span class="sort-arrow" id="sa-cat">⇅</span></div></th>
+            <th onclick="sortBy('kcal')"><div class="th-inner">kcal<span class="sort-arrow" id="sa-kcal">⇅</span></div></th>
+            <th onclick="sortBy('prot')"><div class="th-inner">Proteína<span class="sort-arrow" id="sa-prot">⇅</span></div></th>
+            <th onclick="sortBy('carb')"><div class="th-inner">Carboh.<span class="sort-arrow" id="sa-carb">⇅</span></div></th>
+            <th onclick="sortBy('fat')"><div class="th-inner">Grasa<span class="sort-arrow" id="sa-fat">⇅</span></div></th>
+            <th onclick="sortBy('reduc')" class="reduc-cell"><div class="th-inner" style="justify-content:center">Reducción<span class="sort-arrow" id="sa-reduc">⇅</span></div></th>
+            <th>Crudo → Cocinado</th>
+            <th>Método</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="tbl-footer">
+      <span id="footer-count"></span>
+      <span class="footer-note">Fuente: Tablas de composición nutricional BEDCA · Valores aproximados</span>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+const DATA=[
+  {name:'Espinacas',        cat:'verdura',      kcal:23,  prot:2.9, carb:1.4, fat:0.4, reduc:80, cook:'Salteado / hervido'},
+  {name:'Brócoli',          cat:'verdura',      kcal:34,  prot:2.8, carb:4.4, fat:0.4, reduc:22, cook:'Vapor / hervido'},
+  {name:'Calabacín',        cat:'verdura',      kcal:17,  prot:1.2, carb:2.8, fat:0.3, reduc:30, cook:'Plancha / horno'},
+  {name:'Pimiento rojo',    cat:'verdura',      kcal:31,  prot:1.0, carb:6.0, fat:0.3, reduc:25, cook:'Horno / plancha'},
+  {name:'Pimiento verde',   cat:'verdura',      kcal:20,  prot:0.9, carb:3.7, fat:0.2, reduc:25, cook:'Horno / plancha'},
+  {name:'Champiñones',      cat:'verdura',      kcal:22,  prot:3.1, carb:1.3, fat:0.3, reduc:60, cook:'Plancha / salteado'},
+  {name:'Tomate',           cat:'verdura',      kcal:18,  prot:0.9, carb:3.5, fat:0.2, reduc:20, cook:'Crudo / horno'},
+  {name:'Tomate cherry',    cat:'verdura',      kcal:18,  prot:0.9, carb:3.5, fat:0.2, reduc:15, cook:'Crudo / horno'},
+  {name:'Zanahoria',        cat:'verdura',      kcal:41,  prot:0.9, carb:9.6, fat:0.2, reduc:15, cook:'Hervido / horno'},
+  {name:'Puerro',           cat:'verdura',      kcal:31,  prot:1.5, carb:6.4, fat:0.3, reduc:30, cook:'Plancha / horno'},
+  {name:'Cebolla',          cat:'verdura',      kcal:40,  prot:1.1, carb:9.3, fat:0.1, reduc:30, cook:'Horno / plancha'},
+  {name:'Cebolla morada',   cat:'verdura',      kcal:40,  prot:1.1, carb:9.3, fat:0.1, reduc:30, cook:'Crudo / horno'},
+  {name:'Espárragos',       cat:'verdura',      kcal:20,  prot:2.2, carb:2.2, fat:0.1, reduc:15, cook:'Plancha / horno'},
+  {name:'Judías verdes',    cat:'verdura',      kcal:31,  prot:1.8, carb:5.7, fat:0.2, reduc:15, cook:'Vapor / hervido'},
+  {name:'Coliflor',         cat:'verdura',      kcal:25,  prot:1.9, carb:3.7, fat:0.3, reduc:20, cook:'Vapor / horno'},
+  {name:'Berenjena',        cat:'verdura',      kcal:25,  prot:1.0, carb:4.7, fat:0.2, reduc:35, cook:'Horno / plancha'},
+  {name:'Apio',             cat:'verdura',      kcal:16,  prot:0.7, carb:3.0, fat:0.2, reduc:15, cook:'Hervido / crudo'},
+  {name:'Rúcula',           cat:'verdura',      kcal:25,  prot:2.6, carb:2.1, fat:0.7, reduc:70, cook:'Crudo / salteado'},
+  {name:'Pepino',           cat:'verdura',      kcal:15,  prot:0.7, carb:2.2, fat:0.1, reduc:5,  cook:'Crudo'},
+  {name:'Calabaza',         cat:'verdura',      kcal:26,  prot:1.0, carb:5.5, fat:0.1, reduc:20, cook:'Horno / hervido'},
+  {name:'Lechuga',          cat:'verdura',      kcal:15,  prot:1.4, carb:1.7, fat:0.2, reduc:10, cook:'Crudo'},
+  {name:'Cebolleta',        cat:'verdura',      kcal:32,  prot:1.8, carb:6.5, fat:0.2, reduc:20, cook:'Plancha / crudo'},
+  {name:'Ajo',              cat:'verdura',      kcal:149, prot:6.4, carb:33.1,fat:0.5, reduc:25, cook:'Horno / plancha'},
+  {name:'Guisantes',        cat:'proteina',     kcal:81,  prot:5.4, carb:14.5,fat:0.4, reduc:10, cook:'Hervido / horno'},
+  {name:'Merluza',          cat:'proteina',     kcal:86,  prot:17.0,carb:0.0, fat:1.9, reduc:20, cook:'Horno / plancha'},
+  {name:'Bacalao',          cat:'proteina',     kcal:82,  prot:18.0,carb:0.0, fat:0.7, reduc:20, cook:'Horno / plancha'},
+  {name:'Lubina',           cat:'proteina',     kcal:97,  prot:18.4,carb:0.0, fat:2.5, reduc:20, cook:'Horno / plancha'},
+  {name:'Dorada',           cat:'proteina',     kcal:96,  prot:18.0,carb:0.0, fat:2.8, reduc:20, cook:'Horno / plancha'},
+  {name:'Rodaballo',        cat:'proteina',     kcal:95,  prot:17.5,carb:0.0, fat:2.7, reduc:20, cook:'Horno'},
+  {name:'Salmón',           cat:'proteina',     kcal:208, prot:20.0,carb:0.0, fat:13.4,reduc:20, cook:'Horno / plancha'},
+  {name:'Caballa',          cat:'proteina',     kcal:205, prot:19.0,carb:0.0, fat:13.9,reduc:20, cook:'Horno / plancha'},
+  {name:'Atún fresco',      cat:'proteina',     kcal:144, prot:23.3,carb:0.0, fat:5.3, reduc:20, cook:'Plancha / horno'},
+  {name:'Sardinas',         cat:'proteina',     kcal:135, prot:19.8,carb:0.0, fat:5.9, reduc:20, cook:'Horno'},
+  {name:'Pollo (pechuga)',  cat:'proteina',     kcal:110, prot:23.0,carb:0.0, fat:1.2, reduc:25, cook:'Horno / plancha'},
+  {name:'Pavo (pechuga)',   cat:'proteina',     kcal:104, prot:22.0,carb:0.0, fat:1.0, reduc:25, cook:'Horno / plancha'},
+  {name:'Huevo entero',     cat:'proteina',     kcal:155, prot:13.0,carb:1.1, fat:11.0,reduc:10, cook:'Plancha / horno'},
+  {name:'Clara de huevo',   cat:'proteina',     kcal:52,  prot:11.0,carb:0.7, fat:0.2, reduc:10, cook:'Plancha'},
+  {name:'Garbanzos',        cat:'proteina',     kcal:164, prot:8.9, carb:27.4,fat:2.6, reduc:0,  cook:'Ya cocidos'},
+  {name:'Lentejas',         cat:'proteina',     kcal:116, prot:9.0, carb:20.1,fat:0.4, reduc:0,  cook:'Ya cocidas'},
+  {name:'Alubias blancas',  cat:'proteina',     kcal:139, prot:9.7, carb:25.3,fat:0.5, reduc:0,  cook:'Ya cocidas'},
+  {name:'Alubias negras',   cat:'proteina',     kcal:132, prot:8.9, carb:23.7,fat:0.5, reduc:0,  cook:'Ya cocidas'},
+  {name:'Alubias rojas',    cat:'proteina',     kcal:127, prot:8.7, carb:22.8,fat:0.5, reduc:0,  cook:'Ya cocidas'},
+  {name:'Arroz integral',   cat:'carbohidrato', kcal:111, prot:2.6, carb:23.0,fat:0.9, reduc:0,  cook:'Ya cocido'},
+  {name:'Arroz basmati',    cat:'carbohidrato', kcal:130, prot:2.7, carb:28.0,fat:0.3, reduc:0,  cook:'Ya cocido'},
+  {name:'Quinoa',           cat:'carbohidrato', kcal:120, prot:4.4, carb:21.3,fat:1.9, reduc:0,  cook:'Ya cocida'},
+  {name:'Patata',           cat:'carbohidrato', kcal:77,  prot:2.0, carb:17.0,fat:0.1, reduc:10, cook:'Horno / hervido'},
+  {name:'Boniato',          cat:'carbohidrato', kcal:86,  prot:1.6, carb:20.0,fat:0.1, reduc:10, cook:'Horno / hervido'},
+  {name:'Pan integral',     cat:'carbohidrato', kcal:247, prot:9.0, carb:41.0,fat:3.4, reduc:0,  cook:'Sin cocinar'},
+  {name:'Pan de centeno',   cat:'carbohidrato', kcal:259, prot:8.5, carb:48.0,fat:3.3, reduc:0,  cook:'Sin cocinar'},
+  {name:'Aceite oliva v.',  cat:'grasa',        kcal:884, prot:0.0, carb:0.0, fat:100, reduc:0,  cook:'En crudo'},
+];
+
+const MAX={kcal:884,prot:23.3,carb:48.0,fat:100};
+const CAT_CLASS={verdura:'cv',proteina:'cp',carbohidrato:'cc',grasa:'cg'};
+const CAT_LABEL={verdura:'Verdura',proteina:'Proteína',carbohidrato:'Carbohidrato',grasa:'Grasa'};
+const BAR_COLORS={kcal:'#888780',prot:'#8B2020',carb:'#7A4A00',fat:'#0D3D6E'};
+
+let filter='all', search='', sortKey='name', sortAsc=true;
+
+function crudo(g,r){return r===0?g:Math.round(g/(1-r/100));}
+function cocinado(g,r){return r===0?g:Math.round(g*(1-r/100));}
+function rClass(r){return r<=20?'rg':r<=50?'ra':'rr';}
+
+function macroBar(val,max,color){
+  const pct=Math.min(100,Math.round(val/max*100));
+  const w=Math.round(pct*44/100);
+  return `<div class="macro-row">
+    <div class="mbar-track"><div class="mbar-fill" style="width:${w}px;background:${color}"></div></div>
+    <span class="mval">${val}g</span>
+  </div>`;
+}
+
+function convBlock(r){
+  if(r===0) return `<div class="conv-none">Sin pérdida de peso</div>`;
+  const c100=cocinado(100,r), n100=crudo(100,r), n150=crudo(150,r);
+  return `<div class="conv-block">
+    <div class="conv-line">
+      <span class="conv-from">100 g crudo</span>
+      <span class="conv-arr">→</span>
+      <span class="conv-to">${c100} g cocinado</span>
+      <span class="conv-label">resultado</span>
+    </div>
+    <div class="conv-line">
+      <span class="conv-from">${n100} g crudo</span>
+      <span class="conv-arr">→</span>
+      <span class="conv-to">100 g cocinado</span>
+      <span class="conv-label">para 100 g</span>
+    </div>
+    <div class="conv-line">
+      <span class="conv-from">${n150} g crudo</span>
+      <span class="conv-arr">→</span>
+      <span class="conv-to">150 g cocinado</span>
+      <span class="conv-label">para 150 g</span>
+    </div>
+  </div>`;
+}
+
+function render(){
+  let rows=DATA.filter(d=>{
+    if(filter!=='all'&&d.cat!==filter) return false;
+    if(search&&!d.name.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+  rows.sort((a,b)=>{
+    let va=a[sortKey],vb=b[sortKey];
+    if(typeof va==='string') return sortAsc?va.localeCompare(vb,'es'):vb.localeCompare(va,'es');
+    return sortAsc?va-vb:vb-va;
+  });
+
+  const n=rows.length;
+  document.getElementById('count-display').textContent=n+' alimento'+(n!==1?'s':'');
+  document.getElementById('footer-count').textContent=n+' / '+DATA.length+' alimentos mostrados';
+  document.getElementById('stat-total').textContent=DATA.length;
+
+  ['name','cat','kcal','prot','carb','fat','reduc'].forEach(k=>{
+    const el=document.getElementById('sa-'+k);
+    if(!el)return;
+    el.textContent=sortKey===k?(sortAsc?'↑':'↓'):'⇅';
+    el.closest('th').classList.toggle('sorted',sortKey===k);
+  });
+
+  if(!rows.length){
+    document.getElementById('tbody').innerHTML='<tr class="empty-row"><td colspan="9">No se encontraron alimentos para esta búsqueda</td></tr>';
+    return;
+  }
+
+  document.getElementById('tbody').innerHTML=rows.map((d,i)=>{
+    const rc=rClass(d.reduc);
+    const reducLabel=d.reduc===0
+      ?`<span class="rpill rg">0 %</span>`
+      :`<span class="rpill ${rc}">${d.reduc} %</span>`;
+    return `<tr style="animation-delay:${Math.min(i,20)*18}ms">
+      <td class="name-cell">${d.name}</td>
+      <td><span class="cat-pill ${CAT_CLASS[d.cat]}"><span class="dot"></span>${CAT_LABEL[d.cat]}</span></td>
+      <td><div class="macro-cell">${macroBar(d.kcal,MAX.kcal,BAR_COLORS.kcal)}</div></td>
+      <td><div class="macro-cell">${macroBar(d.prot,MAX.prot,BAR_COLORS.prot)}</div></td>
+      <td><div class="macro-cell">${macroBar(d.carb,MAX.carb,BAR_COLORS.carb)}</div></td>
+      <td><div class="macro-cell">${macroBar(d.fat,MAX.fat,BAR_COLORS.fat)}</div></td>
+      <td class="reduc-cell">${reducLabel}</td>
+      <td>${convBlock(d.reduc)}</td>
+      <td class="method-cell">${d.cook}</td>
+    </tr>`;
+  }).join('');
+}
+
+function setFilter(f,el){
+  filter=f;
+  document.querySelectorAll('.filt').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function setSearch(v){search=v;render();}
+function sortBy(k){
+  if(sortKey===k) sortAsc=!sortAsc; else{sortKey=k;sortAsc=true;}
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
